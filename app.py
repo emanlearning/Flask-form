@@ -1,12 +1,20 @@
 from datetime import datetime
 from flask import Flask, render_template, request, flash
 from flask_sqlalchemy import SQLAlchemy
+from flask_mail import Mail, Message
 
 app = Flask(__name__)
 
 app.config["SECRET_KEY"] = "myapplication123"
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///data.db'
+app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+app.config['MAIL_PORT'] = 465
+app.config['MAIL_USE_SSL'] = True
+app.config['MAIL_USERNAME'] = 'g.eeman3742@gmail.com'
+app.config['MAIL_PASSWORD'] = 'kdom sowc kibr bwkj'
+
 db = SQLAlchemy(app)
+mail = Mail(app)
 
 class Form(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -31,6 +39,16 @@ def index():
                     email=email, date=date_obj, occupation=occupation)
         db.session.add(form)
         db.session.commit()
+
+        message_body = (f"Thank you for your message {first_name},\n"
+                        f"Here is your data: {first_name}\n{last_name}\n{date}\n{occupation}\n"
+                        f"Thank You muwahh")
+        message = Message(subject='Thank you for your message',
+                          sender=app.config['MAIL_USERNAME'],
+                          recipients=[email],
+                          body=message_body)
+        mail.send(message)
+
         flash(f"{first_name}, your Form was submitted successfully!", "success")
 
     return render_template('index.html')
